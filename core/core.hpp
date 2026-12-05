@@ -29,7 +29,9 @@
     /// simple editor ///
 
 #include "../domain/command.hpp"
-#include "iostream"
+#include <print>
+#include <filesystem>
+
 class Core {
 private:
   //// Ports ////
@@ -39,11 +41,12 @@ public:
   Core (void (*inPrint)(std::string), std::vector<exeCommand> *inExeCommands){
     print = inPrint;
     exeCommands = inExeCommands;
+    
   }
   void execute(ioCommand inCommand){
     for (exeCommand exe_Command : *exeCommands){
       if (inCommand.name == exe_Command.name){
-        std::cout << exe_Command.function(inCommand.arguments) << "\n" << inCommand.arguments.size();
+        std::print("Error code: {}\nArgument count: {}", exe_Command.function(inCommand.arguments), inCommand.arguments.size());
       }
     }
   } 

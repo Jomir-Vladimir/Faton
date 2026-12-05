@@ -1,3 +1,4 @@
+#pragma once
 #include "../../domain/command.hpp"
 #include <cstdint>
 
