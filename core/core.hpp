@@ -1,52 +1,24 @@
 #pragma once
 
-//// text editor ////
-
-    /// hex editor ///
-    // foton -H <file>
-    // foton --hex <file>
-    
-    //// project generation ////
-      
-    // foton -G <path to foton file>
-    // foton --generation <path to foton file>
-    
-    //// template file ////
-
-    // foton -Te <template file>
-    // foton -Ti <template file>
-    
-    //// project build ////
-
-    // foton -B <path to Makefile>
-    // foton --build <path to Makefile>
-    
-    //// system build ////
-
-    // foton -C <path to CMakeLists.txt>
-    // foton --cmake <path to CMakeLists.txt>
-    
-    /// simple editor ///
-
 #include "../domain/command.hpp"
-#include <print>
-#include <filesystem>
+#include <string>
 
 class Core {
 private:
   //// Ports ////
-  void(*print)(std::string);
+  void(*log)(short, const std::string, const std::string);
   std::vector<exeCommand> *exeCommands;
 public:
-  Core (void (*inPrint)(std::string), std::vector<exeCommand> *inExeCommands){
-    print = inPrint;
+  Core (void (*inLog)(short, const std::string, const std::string), std::vector<exeCommand> *inExeCommands){
+    log = inLog;
     exeCommands = inExeCommands;
     
   }
   void execute(ioCommand inCommand){
     for (exeCommand exe_Command : *exeCommands){
       if (inCommand.name == exe_Command.name){
-        std::print("Error code: {}\nArgument count: {}", exe_Command.function(inCommand.arguments), inCommand.arguments.size());
+        log(1, "Core", "Error code: " + std::to_string(exe_Command.function(inCommand.arguments)));
+        log(1, "Core", "Argument count: " + std::to_string(inCommand.arguments.size()));
       }
     }
   } 
