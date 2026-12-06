@@ -1,4 +1,5 @@
 #include "project_generator.hpp"
+#include "logs.hpp"
 
 void debugTokens(std::vector<Token> *tokens){
   for (uint16_t index = 0; index < tokens->size(); index++){
@@ -88,6 +89,7 @@ int tokenizator(std::string fileName, std::vector<Token> *tokens) {
         break;}
     }
   }
+  Logger::Log(TRACE, "tokenizator", "good");
   return 0; 
 }
 
@@ -99,8 +101,8 @@ int project_generator(std::vector<std::string> arguments){
     case 1: { return 1; break; }             /*return error code*/
     case 2: { return 2; break; }             /*return error code*/
     case 0: { rezult = tokenizator(arguments.back(), &tokens); break; }
-              /* ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^
-                      read error code by tokenizator                 print tokens list     return error code  */
+              /* ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
+                      read error code by tokenizator             */ 
     }
   }
   
@@ -109,19 +111,16 @@ int project_generator(std::vector<std::string> arguments){
   }
   if (rezult == 0){
     for (uint8_t index = 0; index < tokens.size(); index++){
-    if (tokens[index].compareKey("dir")){
-      std::filesystem::create_directory(tokens[index].returnValue());
-    }
-    if (tokens[index].compareKey("file")) {
-      std::string buffer = "touch " + tokens[index].returnValue();
-      const int count = buffer.size();
-      char str[count];
-      for (int i = 0; i < count; i++){
-        str[i] = buffer[i];
+      if (tokens[index].compareKey("dir")){
+        std::filesystem::create_directory(tokens[index].returnValue());
       }
-      std::system(str);
-      }
+      if (tokens[index].compareKey("file")) {
+        std::ofstream file(tokens[index].returnValue());
+        file.close();
+      } 
     }
+    Logger::Log(TRACE, "project_generator", "good");
   }
+  
   return rezult;
 }

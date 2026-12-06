@@ -1,14 +1,19 @@
 cmake_minimum_required(VERSION 4.4)
 
-##uiu
+
 project(Foton-editor)
 
-
+### set cmake variables ###
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
+set(CMAKE_CXX_STANDARD 23)
 
+### main executable ###
 
 add_executable(foton main.cpp)
 
+
+
+### library ###
 
 add_library(consolOutput STATIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/source/consolOutput.cpp)
 
@@ -16,6 +21,9 @@ add_library(stringToCommand STATIC ${CMAKE_CURRENT_SOURCE_DIR}/utilities/source/
 
 add_library(project_generator STATIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/source/project_generator.cpp)
 
+
+
+### include ###
 
 target_include_directories(consolOutput PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/include)
 
@@ -27,6 +35,9 @@ target_include_directories(project_generator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/
 
 target_include_directories(project_generator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/domain)
 
+
+
+### linking libraries ###
 
 target_link_libraries(foton PRIVATE consolOutput)
 
