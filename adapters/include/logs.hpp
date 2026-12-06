@@ -3,6 +3,8 @@
 #include <fstream>
 #include <filesystem>
 
+namespace fs = std::filesystem;
+
 enum{
   TRACE,
   DEBUG,
@@ -19,7 +21,18 @@ public:
               const std::string module,
               const std::string message
               ) {
-    std::string strLevel; std::fstream file; file.open("currentLog.log", std::ios::app);
+    fs::path pth = fs::current_path();
+    bool flag = false;
+    do{
+      for (fs::path p : fs::directory_iterator(pth)) {
+        if (p.filename() == ".Project"){
+          flag = true;
+        }
+      }
+      if (!flag){pth = pth.parent_path();} 
+    }while(!flag);
+    std::string strLevel; std::fstream file;
+    file.open(pth.string() + "/.Project/currentLog.log", std::ios::app);
     switch(level) {
     case TRACE:   { strLevel = "TRACE"; break; }
     case DEBUG:   { strLevel = "DEBUG"; break; }
