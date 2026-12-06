@@ -23,7 +23,7 @@ int fileCheck(std::string fileName) {
   return 2;
 }
 
-int tokenCheck(std::string *mainBuffer, Token *token){
+int syntaxAnalisis(std::string *mainBuffer, Token *token){
   bool openParathesis = false;                /* create the flag for detect open Parathesis */
   bool closeParathesis = false;               /* create the flag for detect close Parathesis */
   std::string *miniBuffer = new std::string;  /* create mini buffer for split the main buffer */
@@ -60,56 +60,38 @@ int tokenCheck(std::string *mainBuffer, Token *token){
   return openParathesis && closeParathesis ? 0 : 7;
 }
 
-int tokenizator(std::string fileName, std::vector<Token> *tokens) {
+int lexer(std::string fileName, std::vector<Token> *tokens) {
   std::fstream file(fileName);          /* open file */
   std::string buffer;                   /* create buffer*/
   for(uint16_t indexLine = 0; getline(file, buffer); indexLine++){         /* reading file */
-    Token *token = new Token;           /* create raw token */
-    switch (tokenCheck(&buffer, token)){   /* check token with tokenCheck function*/
-      case 4:{
-        delete token;                     /* delete raw token */
-        return 4;
-        break;}                         /*return error code*/
-
-      case 3:{
-        delete token;                     /* delete raw token */
-        return 3;
-        break;}                         /*return error code*/
-
-      case 6:{
-        delete token;                     /* delete raw token */
-        return 6;
-        break;}                         /*return error code*/
+    Token *rawToken = new Token;           /* create raw token */
+    uint8_t result = syntaxAnalisis(&buffer, rawToken);   /* check token with tokenCheck function*/
+    if (result) {
+      delete rawToken;
+      return result;  /*return error code*/
+    }
+    else{
+      rawToken->setIndexLine(indexLine);
+      tokens->push_back(*rawToken);        /* adding raw token on tokens list */
+      delete rawToken;                     /* reset raw token */
       
-       
-      case 0: {
-        token->setIndexLine(indexLine);
-        tokens->push_back(*token);        /* adding raw token on tokens list */
-        delete token;                     /* reset raw token */
-        break;}
     }
   }
-  Logger::Log(TRACE, "tokenizator", "good");
+  Logger::Log(TRACE, "lexer", "good");
   return 0; 
 }
 
 int project_generator(std::vector<std::string> arguments){
   std::vector<Token>tokens; /* creat tokens list */
-  int rezult;
-  if (arguments.size() == 1){
-    switch(fileCheck(arguments.back())){     /* call fileCheck function for checking file */
-    case 1: { return 1; break; }             /*return error code*/
-    case 2: { return 2; break; }             /*return error code*/
-    case 0: { rezult = tokenizator(arguments.back(), &tokens); break; }
+  int result = fileCheck(arguments.back());  /* call fileCheck function for checking file */
+  if (result) {
+    return result;             /*return error code*/
+  }
+  else{ result = lexer(arguments.back(), &tokens); }
               /* ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
-                      read error code by tokenizator             */ 
-    }
-  }
-  
-  else {
-    return 5;
-  }
-  if (rezult == 0){
+                      read error code by lexer             */ 
+
+  if (result == 0){
     for (uint8_t index = 0; index < tokens.size(); index++){
       if (tokens[index].compareKey("dir")){
         std::filesystem::create_directory(tokens[index].returnValue());
@@ -122,5 +104,5 @@ int project_generator(std::vector<std::string> arguments){
     Logger::Log(TRACE, "project_generator", "good");
   }
   
-  return rezult;
+  return result;
 }
