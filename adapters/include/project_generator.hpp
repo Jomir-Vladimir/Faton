@@ -11,7 +11,7 @@
 
 void debugTokens(std::vector<Token> *tokens);
 
-int fileCheck(std::string fileName); /* check a file get by the user */
+int fileChecker(std::string fileName); /* check a file get by the user */
 
 int syntaxAnalisis(std::string *mainBuffer, Token *token); /* check a token created by tokenizato */
 

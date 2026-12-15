@@ -17,7 +17,7 @@ enum{
 
 class Logger {
 public:
-  static void Log( short level, const std::string module, const std::string message) {
+  static void log( short level, const std::string module, const std::string message) {
     fs::path pth = fs::current_path();
     bool flag = false;
     do{

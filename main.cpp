@@ -22,7 +22,7 @@ int main (int argc, char *argv[]){
   {"-Ti", test},
   {"-Te", test}
   };
-  Core core(Logger::Log, &exeCommands);
+  Core core(Logger::log, &exeCommands);
   core.execute(toCommand(argv, argc));
   return 0;
 }
