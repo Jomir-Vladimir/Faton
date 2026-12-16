@@ -21,7 +21,7 @@ add_library(stringToCommand STATIC ${CMAKE_CURRENT_SOURCE_DIR}/utilities/source/
 
 add_library(project_generator STATIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/source/project_generator.cpp)
 
-
+add_library(textEditor STATIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/source/textEditor.cpp)
 
 ### include ###
 
@@ -35,7 +35,9 @@ target_include_directories(project_generator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/
 
 target_include_directories(project_generator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/domain)
 
+target_include_directories(textEditor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/adapters/include)
 
+target_include_directories(textEditor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/domain)
 
 ### linking libraries ###
 
@@ -44,5 +46,7 @@ target_link_libraries(foton PRIVATE consolOutput)
 target_link_libraries(foton PRIVATE stringToCommand)
 
 target_link_libraries(foton PRIVATE project_generator)
+
+target_link_libraries(foton PRIVATE textEditor)
 
 target_include_directories(foton PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core)

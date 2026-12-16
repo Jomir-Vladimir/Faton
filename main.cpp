@@ -2,6 +2,7 @@
 #include "consolOutput.hpp"
 #include "stringToCommand.hpp"
 #include "project_generator.hpp"
+#include "textEditor.hpp"
 #include "logs.hpp"
 
 int test(std::vector <std::string> asd){
@@ -22,7 +23,7 @@ int main (int argc, char *argv[]){
   {"-Ti", test},
   {"-Te", test}
   };
-  Core core(Logger::log, &exeCommands);
+  Core core(Logger::log, editor, &exeCommands);
   core.execute(toCommand(argv, argc));
   return 0;
 }
