@@ -2,6 +2,8 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <termios.h>
+#include <fstream>
+#include <string>
 
 void disableRawMode(void);
 
