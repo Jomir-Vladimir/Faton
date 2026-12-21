@@ -39,7 +39,7 @@ void display(std::vector<std::string>* lines, std::string* position){
   write(STDOUT_FILENO, position->c_str(), position->size());
 }
 
-std::string wrapper(std::string line, uint8_t width) {
+std::string wrapper(std::string line, size_t width) {
   std::string visual_line;
   int interval = 1;
   for (int pos = 0; pos < line.size(); pos++) {
@@ -60,6 +60,19 @@ void layout_engine(Screen* screen) {
   display(&visual_lines, screen->cursor.return_position());
 }
 
+void write(std::string& line, char input, size_t& cursor_position) {
+  if (cursor_position <= line.size()) {
+  std::string tmp1(line.substr(0 ,cursor_position - 1));
+  std::string tmp2(line.substr(cursor_position - 1, line.size()));
+  line = tmp1 + input + tmp2;
+  cursor_position++;
+  }
+  else {
+    line += input;
+    cursor_position++;
+  }
+}
+
 void mapping(Screen* screen, char input) {
   switch(input){
     case 'p': { write(STDOUT_FILENO, "\x1b[2J", 4); screen->lines[screen->cursor.y - 1].clear(); break; }
@@ -69,14 +82,18 @@ void mapping(Screen* screen, char input) {
       read(STDIN_FILENO, &seq[0], 1);
       read(STDIN_FILENO, &seq[1], 1);
       if(seq[0] == '[') {
-        if (seq[1] == 'C') { screen->cursor.move_to_right(); }
+        if (seq[1] == 'C') {
+          if (screen->cursor.x <= screen->lines[screen->cursor.y - 1].size()) {
+            screen->cursor.move_to_right();
+          }
+        }
         if (seq[1] == 'A') { screen->cursor.move_to_up(); }
         if (seq[1] == 'B') { if (screen->cursor.y < screen->lines.size()) { screen->cursor.move_to_down(); } }
         if (seq[1] == 'D') { screen->cursor.move_to_left(); }
       }
       break;
     }
-    default: { screen->lines[screen->cursor.y - 1] += input; }
+  default: { write(screen->lines[screen->cursor.y - 1], input, screen->cursor.x); }
   }
 }
 

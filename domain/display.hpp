@@ -2,12 +2,12 @@
 
 #include <vector>
 #include <string>
-#include <cstdint>
+#include <cstdlib>
 
 class Cursor {
 public:
-  unsigned short x = 1;
-  unsigned short y = 1;
+  size_t x = 1;
+  size_t y = 1;
   std::string tmp;
   void move_to_left(){ if(x - 1 > 0) { x -= 1; }  };
   void move_to_right(){ x += 1; };
@@ -22,8 +22,8 @@ public:
 
 class Screen {
 public:
-  uint8_t terminal_width;
-  uint8_t terminal_height;
+  size_t terminal_width;
+  size_t terminal_height;
   Cursor cursor;
   std::vector<std::string> lines;
 };
