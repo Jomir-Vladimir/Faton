@@ -62,21 +62,26 @@ void layout_engine(Screen* screen) {
 
 void write(std::string& line, char input, size_t& cursor_position) {
   if (cursor_position <= line.size()) {
-  std::string tmp1(line.substr(0 ,cursor_position - 1));
-  std::string tmp2(line.substr(cursor_position - 1, line.size()));
-  line = tmp1 + input + tmp2;
-  cursor_position++;
+  line = line.substr(0 ,cursor_position - 1) + input + line.substr(cursor_position - 1, line.size());
   }
   else {
     line += input;
-    cursor_position++;
+  }
+}
+
+void erase(std::string& line, size_t& cursor_position) {
+  if (cursor_position <= line.size() && cursor_position != 1) {
+  line = line.substr(0 ,cursor_position - 2) + line.substr(cursor_position - 1, line.size());
+  }
+  else if (cursor_position > line.size()){
+    line.pop_back();
   }
 }
 
 void mapping(Screen* screen, char input) {
   switch(input){
     case 'p': { write(STDOUT_FILENO, "\x1b[2J", 4); screen->lines[screen->cursor.y - 1].clear(); break; }
-  case '\r': { screen->lines.push_back(""); break;}
+    case '\r': { screen->lines.push_back(""); break;}
     case '\x1b': {
       char seq[3];
       read(STDIN_FILENO, &seq[0], 1);
@@ -87,13 +92,30 @@ void mapping(Screen* screen, char input) {
             screen->cursor.move_to_right();
           }
         }
-        if (seq[1] == 'A') { screen->cursor.move_to_up(); }
-        if (seq[1] == 'B') { if (screen->cursor.y < screen->lines.size()) { screen->cursor.move_to_down(); } }
+        if (seq[1] == 'A') {
+          screen->cursor.move_to_up();
+          if (screen->cursor.x > screen->lines[screen->cursor.y - 1].size()) {
+            screen->cursor.x = screen->lines[screen->cursor.y - 1].size() + 1;
+          }
+        }
+        if (seq[1] == 'B') {
+          if (screen->cursor.y < screen->lines.size()) {
+            screen->cursor.move_to_down();
+            if (screen->cursor.x > screen->lines[screen->cursor.y - 1].size()) {
+              screen->cursor.x = screen->lines[screen->cursor.y - 1].size() + 1;
+            }
+          }
+        }
         if (seq[1] == 'D') { screen->cursor.move_to_left(); }
       }
       break;
     }
-  default: { write(screen->lines[screen->cursor.y - 1], input, screen->cursor.x); }
+  case '\x7f' : {
+    if (!screen->lines[screen->cursor.y - 1].empty()) {
+      erase(screen->lines[screen->cursor.y - 1], screen->cursor.x); screen->cursor.move_to_left();
+    }
+      break;} 
+  default: { write(screen->lines[screen->cursor.y - 1], input, screen->cursor.x); screen->cursor.move_to_right(); }
   }
 }
 
