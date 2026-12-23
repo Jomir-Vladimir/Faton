@@ -69,7 +69,7 @@ void write(std::string& line, char input, size_t& cursor_position) {
   }
 }
 
-void erase(std::string& line, size_t& cursor_position) {
+void backspace(std::string& line, size_t& cursor_position) {
   if (cursor_position <= line.size() && cursor_position != 1) {
   line = line.substr(0 ,cursor_position - 2) + line.substr(cursor_position - 1, line.size());
   }
@@ -78,10 +78,19 @@ void erase(std::string& line, size_t& cursor_position) {
   }
 }
 
+void delet(std::string& line, size_t& cursor_position) {
+  if (cursor_position < line.size()) {
+  line = line.substr(0 ,cursor_position - 1) + line.substr(cursor_position, line.size());
+  }
+  else if (cursor_position == line.size()) {
+    line.pop_back();
+  }
+}
+
 void mapping(Screen* screen, char input) {
   switch(input){
     case 'p': { write(STDOUT_FILENO, "\x1b[2J", 4); screen->lines[screen->cursor.y - 1].clear(); break; }
-    case '\r': { screen->lines.push_back(""); break;}
+  case '\r': { screen->lines.push_back(""); screen->lines[screen->cursor.y - 1] += "\n"; break; }
     case '\x1b': {
       char seq[3];
       read(STDIN_FILENO, &seq[0], 1);
@@ -112,9 +121,16 @@ void mapping(Screen* screen, char input) {
     }
   case '\x7f' : {
     if (!screen->lines[screen->cursor.y - 1].empty()) {
-      erase(screen->lines[screen->cursor.y - 1], screen->cursor.x); screen->cursor.move_to_left();
+      backspace(screen->lines[screen->cursor.y - 1], screen->cursor.x); screen->cursor.move_to_left();
     }
-      break;} 
+    break;
+  }
+  case '~' : {
+    if (!screen->lines[screen->cursor.y - 1].empty()) {
+      delet(screen->lines[screen->cursor.y - 1], screen->cursor.x);
+    }
+    break;
+  } 
   default: { write(screen->lines[screen->cursor.y - 1], input, screen->cursor.x); screen->cursor.move_to_right(); }
   }
 }
