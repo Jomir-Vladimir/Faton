@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <termios.h>
 #include <fstream>
+#include <filesystem>
 #include <string>
 
 void disable_raw_mode(void);
@@ -22,4 +23,4 @@ void write(std::string*, char, size_t*);
 
 void mapping(char);
 
-int editor();
+int editor(std::string file_name);
