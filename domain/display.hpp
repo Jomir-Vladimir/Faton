@@ -9,9 +9,9 @@ public:
   size_t x = 1;
   size_t y = 1;
   std::string tmp;
-  std::string* return_position(){
+  std::string& return_position(){
     tmp = "\x1b[" + std::to_string(y) + ";" + std::to_string(x) + "H";
-    return &tmp;
+    return tmp;
   };
   int return_lenght() { return tmp.size(); };
 };

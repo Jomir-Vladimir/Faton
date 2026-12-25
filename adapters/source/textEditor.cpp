@@ -15,7 +15,7 @@ void enableRawMode(void) {
   tcgetattr(STDIN_FILENO, &original);
 
   atexit(disableRawMode);
-
+  
   struct termios raw = original;
 
   cfmakeraw(&raw);
@@ -27,16 +27,16 @@ void resizeHndler(int) {
   resized = 1;
 }
 
-void display(std::vector<std::string>* lines, std::string* position){
+void display(std::vector<std::string>& lines, std::string& position){
   write(STDOUT_FILENO, "\x1b[2J", 4);
   write(STDOUT_FILENO, "\x1b[1;1H", 6);
   std::string tmp;
-  for (unsigned short index = 1; index <= lines->size(); index++){
+  for (unsigned short index = 1; index <= lines.size(); index++){
     tmp = "\x1b[" + std::to_string(index) + ";1H";
     write(STDOUT_FILENO, tmp.c_str(), tmp.size());
-    write(STDOUT_FILENO, (*lines)[index - 1].c_str(), (*lines)[index - 1].size());
+    write(STDOUT_FILENO, lines[index - 1].c_str(), lines[index - 1].size());
   }
-  write(STDOUT_FILENO, position->c_str(), position->size());
+  write(STDOUT_FILENO, position.c_str(), position.size());
 }
 
 std::string wrapper(std::string line, size_t width) {
@@ -52,12 +52,12 @@ std::string wrapper(std::string line, size_t width) {
   return visual_line;
 }
 
-void layout_engine(Screen* screen) {
+void layout_engine(Screen& screen) {
   std::vector<std::string> visual_lines;
-  for (unsigned short index = 0; index < screen->lines.size(); index++) {
-    visual_lines.push_back(wrapper(screen->lines[index], screen->terminal_width));
+  for (unsigned short index = 0; index < screen.lines.size(); index++) {
+    visual_lines.push_back(wrapper(screen.lines[index], screen.terminal_width));
   }
-  display(&visual_lines, screen->cursor.return_position());
+  display(visual_lines, screen.cursor.return_position());
 }
 
 void write(std::string& line, char input, size_t& cursor_position) {
@@ -74,7 +74,7 @@ void backspace(std::string& line, size_t& cursor_position) {
   line = line.substr(0 ,cursor_position - 2) + line.substr(cursor_position - 1, line.size());
   }
   else if (cursor_position > line.size()){
-    line.pop_back();
+    line.pop_back(); 
   }
 }
 
@@ -87,51 +87,71 @@ void delet(std::string& line, size_t& cursor_position) {
   }
 }
 
-void mapping(Screen* screen, char input) {
+void enter(std::vector<std::string>& lines, size_t coordonat, std::string line) {
+  lines.push_back("");
+  for (size_t i = lines.size() - 1; i > coordonat; i--) {
+    if (i - 1 == coordonat) {
+      lines[i] = line;
+      for (size_t j = 0; j < line.size(); j++){
+        lines[i - 1].pop_back();
+      }
+    }
+    else {
+      lines[i] = lines[i - 1];
+    }
+  }
+}
+
+void mapping(Screen& screen, char input) {
   switch(input){
-    case 'p': { write(STDOUT_FILENO, "\x1b[2J", 4); screen->lines[screen->cursor.y - 1].clear(); break; }
-  case '\r': { screen->lines.push_back(""); screen->lines[screen->cursor.y - 1] += "\n"; break; }
+  case '\r': {
+    enter(
+          screen.lines,
+          screen.cursor.y - 1,
+          screen.lines[screen.cursor.y - 1].substr(screen.cursor.x - 1, screen.lines[screen.cursor.y - 1].size() - 1)
+         );
+    break; }
     case '\x1b': {
       char seq[3];
       read(STDIN_FILENO, &seq[0], 1);
       read(STDIN_FILENO, &seq[1], 1);
       if(seq[0] == '[') {
         if (seq[1] == 'C') {
-          if (screen->cursor.x <= screen->lines[screen->cursor.y - 1].size()) {
-            screen->cursor.x += 1;;
+          if (screen.cursor.x <= screen.lines[screen.cursor.y - 1].size()) {
+            screen.cursor.x += 1;;
           }
         }
         if (seq[1] == 'A') {
-          if(screen->cursor.y - 1 > 0) { screen->cursor.y -= 1; };
-          if (screen->cursor.x > screen->lines[screen->cursor.y - 1].size()) {
-            screen->cursor.x = screen->lines[screen->cursor.y - 1].size() + 1;
+          if(screen.cursor.y - 1 > 0) { screen.cursor.y -= 1; };
+          if (screen.cursor.x > screen.lines[screen.cursor.y - 1].size()) {
+            screen.cursor.x = screen.lines[screen.cursor.y - 1].size() + 1;
           }
         }
         if (seq[1] == 'B') {
-          if (screen->cursor.y < screen->lines.size()) {
-            screen->cursor.y += 1;;
-            if (screen->cursor.x > screen->lines[screen->cursor.y - 1].size()) {
-              screen->cursor.x = screen->lines[screen->cursor.y - 1].size() + 1;
+          if (screen.cursor.y < screen.lines.size()) {
+            screen.cursor.y += 1;
+            if (screen.cursor.x > screen.lines[screen.cursor.y - 1].size()) {
+              screen.cursor.x = screen.lines[screen.cursor.y - 1].size() + 1;
             }
           }
         }
-        if (seq[1] == 'D') { if(screen->cursor.x - 1 > 0) { screen->cursor.x -= 1; } }
+        if (seq[1] == 'D') { if(screen.cursor.x - 1 > 0) { screen.cursor.x -= 1; } }
       }
       break;
     }
   case '\x7f' : {
-    if (!screen->lines[screen->cursor.y - 1].empty()) {
-      backspace(screen->lines[screen->cursor.y - 1], screen->cursor.x); if(screen->cursor.x - 1 > 0) { screen->cursor.x -= 1; }
+    if (!screen.lines[screen.cursor.y - 1].empty()) {
+      backspace(screen.lines[screen.cursor.y - 1], screen.cursor.x); if(screen.cursor.x - 1 > 0) { screen.cursor.x -= 1; }
     }
     break;
   }
   case '~' : {
-    if (!screen->lines[screen->cursor.y - 1].empty()) {
-      delet(screen->lines[screen->cursor.y - 1], screen->cursor.x);
+    if (!screen.lines[screen.cursor.y - 1].empty()) {
+      delet(screen.lines[screen.cursor.y - 1], screen.cursor.x);
     }
     break;
   } 
-  default: { write(screen->lines[screen->cursor.y - 1], input, screen->cursor.x); screen->cursor.x += 1; }
+  default: { write(screen.lines[screen.cursor.y - 1], input, screen.cursor.x); screen.cursor.x += 1; }
   }
 }
 
@@ -140,6 +160,9 @@ void load_file(std::vector<std::string>& lines, std::string file_name) {
   std::string line;
   while (getline(file, line)){
     lines.push_back(line);
+  }
+  if (file.eof()) {
+    lines.push_back("");
   }
   file.close();
 }
@@ -151,7 +174,7 @@ void write_to_file(std::vector<std::string>& lines, std::string file_name) {
   }
 }
 
-int editor(std::string file_name) {
+void editor(std::string file_name) {
   enableRawMode();
 
   std::signal(SIGWINCH, resizeHndler);
@@ -164,8 +187,6 @@ int editor(std::string file_name) {
   screen.terminal_height = ws.ws_row;
   
   char input;
-
-  bool run = true;
   
   if (std::filesystem::exists(file_name)) {
     load_file(screen.lines, file_name);
@@ -174,7 +195,15 @@ int editor(std::string file_name) {
     screen.lines.push_back("");
   }
 
-  while(run) {
+  struct pollfd pfd;
+
+  pfd.fd = STDIN_FILENO;
+
+  pfd.events = POLLIN;
+
+  int result;
+    
+  while(true) {
 
     if (resized) {
       resized = 0;
@@ -183,16 +212,19 @@ int editor(std::string file_name) {
       screen.terminal_height = ws.ws_row;
     }
 
-    layout_engine(&screen);
+    result = poll(&pfd, 1, 1000);
     
-    read(STDIN_FILENO, &input, 1);
+    if (result > 0 && (pfd.events & POLLIN)) {
+      read(STDIN_FILENO, &input, 1);
+      mapping(screen, input);
+    }
 
-    mapping(&screen, input);
-    
     if (input == 'q') {
       write_to_file(screen.lines, file_name);
-      run = false;
+      break;
     }
+    
+    layout_engine(screen);
+    
   }
-  return 0;
 }
