@@ -1,6 +1,6 @@
 #include "textEditor.hpp"
 #include "display.hpp"
-
+//asdfghj
 volatile std::sig_atomic_t resized = 0;
 
 struct winsize ws;
